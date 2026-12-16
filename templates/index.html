@@ -1,0 +1,162 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>StudentAI - Student Performance Assistant</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    colors: {
+                        indigoPrimary: '#4F46E5',
+                        softViolet: '#8B5CF6',
+                        slateText: '#1E293B'
+                    },
+                    fontFamily: {
+                        sans: ['Manrope', 'ui-sans-serif', 'system-ui']
+                    }
+                }
+            }
+        }
+    </script>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+</head>
+<body class="bg-[#F8FAFC] font-sans text-slateText antialiased">
+    <div class="flex h-screen overflow-hidden">
+        <div id="sidebarOverlay" class="fixed inset-0 z-40 hidden bg-slate-900/30 backdrop-blur-sm lg:hidden"></div>
+
+        <aside id="sidebar" class="sidebar fixed inset-y-0 left-0 z-50 flex w-[280px] -translate-x-full flex-col border-r border-slate-200 bg-white transition-transform duration-300 lg:relative lg:translate-x-0">
+            <div class="flex h-[78px] items-center border-b border-slate-100 px-5">
+                <div class="flex h-10 w-10 items-center justify-center rounded-lg bg-indigoPrimary text-white shadow-sm">
+                    <i data-lucide="graduation-cap" class="h-5 w-5"></i>
+                </div>
+                <div class="ml-3">
+                    <p class="text-lg font-extrabold leading-tight tracking-tight">StudentAI</p>
+                    <p class="mt-0.5 text-xs font-medium text-slate-500">Student Performance Assistant</p>
+                </div>
+                <button id="closeSidebar" class="ml-auto rounded-md p-2 text-slate-500 hover:bg-slate-100 lg:hidden" aria-label="Close sidebar">
+                    <i data-lucide="x" class="h-5 w-5"></i>
+                </button>
+            </div>
+
+            <div class="p-4">
+                <button id="newChatButton" class="flex w-full items-center justify-center gap-2 rounded-lg border border-indigoPrimary/20 bg-indigoPrimary px-4 py-3 text-sm font-bold text-white shadow-sm transition hover:bg-indigo-700">
+                    <i data-lucide="plus" class="h-4 w-4"></i>
+                    New Chat
+                </button>
+            </div>
+
+            <nav class="flex-1 overflow-y-auto px-4 pb-4">
+                <p class="mb-2 px-2 text-[11px] font-bold uppercase tracking-wider text-slate-400">Recent chats</p>
+                <div id="chatHistory" class="space-y-1">
+                    <button class="history-item flex w-full items-center gap-2 rounded-lg px-3 py-2.5 text-left text-sm text-slate-600 hover:bg-slate-50">
+                        <i data-lucide="message-square" class="h-4 w-4 shrink-0 text-slate-400"></i>
+                        <span class="truncate">Current conversation</span>
+                    </button>
+                </div>
+
+                <div class="mt-7">
+                    <p class="mb-2 px-2 text-[11px] font-bold uppercase tracking-wider text-slate-400">About</p>
+                    <div class="rounded-lg border border-slate-200 bg-slate-50/70 px-3 py-3">
+                        <div class="flex items-center gap-2 text-sm font-semibold text-slate-700">
+                            <i data-lucide="sparkles" class="h-4 w-4 text-indigoPrimary"></i>
+                            AI-powered insights
+                        </div>
+                        <p class="mt-1.5 text-xs leading-5 text-slate-500">Answers are generated from the loaded student records.</p>
+                    </div>
+                </div>
+            </nav>
+
+            <div class="border-t border-slate-100 p-4">
+                <div class="flex items-center gap-3 rounded-lg px-2 py-2">
+                    <div class="flex h-9 w-9 items-center justify-center rounded-lg bg-indigo-50 text-indigoPrimary">
+                        <i data-lucide="database" class="h-4 w-4"></i>
+                    </div>
+                    <div>
+                        <p class="text-xs font-bold text-slate-700">Student dataset</p>
+                        <p class="mt-0.5 text-xs text-slate-500">student_marks.csv</p>
+                    </div>
+                </div>
+            </div>
+        </aside>
+
+        <main class="flex min-w-0 flex-1 flex-col bg-[#F8FAFC]">
+            <header class="flex h-[78px] shrink-0 items-center border-b border-slate-200/80 bg-white px-4 sm:px-6">
+                <button id="openSidebar" class="mr-3 rounded-lg p-2 text-slate-600 hover:bg-slate-100 lg:hidden" aria-label="Open sidebar">
+                    <i data-lucide="menu" class="h-5 w-5"></i>
+                </button>
+                <div class="min-w-0">
+                    <h1 class="truncate text-sm font-bold text-slateText sm:text-base">Student Performance Assistant</h1>
+                    <div class="mt-1 flex items-center gap-2">
+                        <span class="flex items-center gap-1.5 text-xs font-semibold text-emerald-600">
+                            <span class="h-2 w-2 rounded-full bg-emerald-500"></span>
+                            Online
+                        </span>
+                        <span class="text-slate-300">•</span>
+                        <span class="text-xs font-medium text-slate-500">Llama 3.2</span>
+                    </div>
+                </div>
+                <div class="ml-auto flex h-9 w-9 items-center justify-center rounded-full bg-slate-100 text-slate-600">
+                    <i data-lucide="user-round" class="h-4 w-4"></i>
+                </div>
+            </header>
+
+            <section id="chatScroll" class="chat-scroll flex-1 overflow-y-auto">
+                <div id="chatMessages" class="mx-auto flex min-h-full w-full max-w-4xl flex-col px-4 py-8 sm:px-6 lg:px-8">
+                    <div id="welcomeScreen" class="m-auto w-full py-6">
+                        <div class="mx-auto max-w-2xl text-center">
+                            <div class="mx-auto mb-5 flex h-14 w-14 items-center justify-center rounded-xl bg-indigo-50 text-indigoPrimary">
+                                <i data-lucide="sparkles" class="h-7 w-7"></i>
+                            </div>
+                            <h2 class="text-2xl font-extrabold tracking-tight text-slateText sm:text-3xl">Hello! How can I help you today?</h2>
+                            <p class="mx-auto mt-3 max-w-xl text-sm leading-6 text-slate-500 sm:text-base">
+                                Ask questions about student marks, academic performance, rankings and subject-wise results.
+                            </p>
+                        </div>
+
+                        <div class="mx-auto mt-8 grid max-w-3xl grid-cols-1 gap-3 sm:grid-cols-2">
+                            <button class="suggestion-card group flex min-h-20 items-start gap-3 rounded-lg border border-slate-200 bg-white p-4 text-left shadow-sm transition hover:border-indigo-200 hover:shadow-md" data-question="Who scored the highest marks?">
+                                <i data-lucide="trophy" class="mt-0.5 h-5 w-5 shrink-0 text-indigoPrimary"></i>
+                                <span class="text-sm font-semibold text-slate-700">Who scored the highest marks?</span>
+                            </button>
+                            <button class="suggestion-card group flex min-h-20 items-start gap-3 rounded-lg border border-slate-200 bg-white p-4 text-left shadow-sm transition hover:border-indigo-200 hover:shadow-md" data-question="Show students who scored above 80.">
+                                <i data-lucide="badge-check" class="mt-0.5 h-5 w-5 shrink-0 text-indigoPrimary"></i>
+                                <span class="text-sm font-semibold text-slate-700">Show students who scored above 80.</span>
+                            </button>
+                            <button class="suggestion-card group flex min-h-20 items-start gap-3 rounded-lg border border-slate-200 bg-white p-4 text-left shadow-sm transition hover:border-indigo-200 hover:shadow-md" data-question="What is the average mark in each subject?">
+                                <i data-lucide="chart-no-axes-combined" class="mt-0.5 h-5 w-5 shrink-0 text-indigoPrimary"></i>
+                                <span class="text-sm font-semibold text-slate-700">What is the average mark in each subject?</span>
+                            </button>
+                            <button class="suggestion-card group flex min-h-20 items-start gap-3 rounded-lg border border-slate-200 bg-white p-4 text-left shadow-sm transition hover:border-indigo-200 hover:shadow-md" data-question="Who needs academic improvement?">
+                                <i data-lucide="circle-help" class="mt-0.5 h-5 w-5 shrink-0 text-indigoPrimary"></i>
+                                <span class="text-sm font-semibold text-slate-700">Who needs academic improvement?</span>
+                            </button>
+                        </div>
+                    </div>
+                    <div id="messages" class="hidden space-y-5"></div>
+                </div>
+            </section>
+
+            <footer class="shrink-0 border-t border-slate-200/70 bg-white px-4 py-3 sm:px-6">
+                <div class="mx-auto max-w-4xl">
+                    <form id="chatForm" class="composer flex items-end gap-2 rounded-xl border border-slate-200 bg-white p-2 shadow-sm transition focus-within:border-indigo-300 focus-within:ring-4 focus-within:ring-indigo-100">
+                        <textarea id="messageInput" rows="1" maxlength="2000" class="max-h-32 min-h-11 flex-1 resize-none border-0 bg-transparent px-3 py-2.5 text-sm text-slateText outline-none placeholder:text-slate-400" placeholder="Ask anything about student performance..."></textarea>
+                        <button id="sendButton" type="submit" disabled class="flex h-11 w-11 shrink-0 items-center justify-center rounded-lg bg-indigoPrimary text-white shadow-sm transition hover:bg-indigo-700 disabled:cursor-not-allowed disabled:bg-slate-200 disabled:text-slate-400" aria-label="Send message">
+                            <i data-lucide="arrow-up" class="h-5 w-5"></i>
+                        </button>
+                    </form>
+                    <p class="mt-2 text-center text-[11px] font-medium text-slate-400">Powered by Ollama • Llama 3.2</p>
+                </div>
+            </footer>
+        </main>
+    </div>
+
+    <script src="https://unpkg.com/lucide@latest"></script>
+    <script src="{{ url_for('static', filename='js/chat.js') }}"></script>
+</body>
+</html>
